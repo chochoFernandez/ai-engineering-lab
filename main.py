@@ -1,22 +1,29 @@
 from dataclasses import dataclass
 from decimal import Decimal
 
+UMBRALES_ALTO_VALOR: dict[str, Decimal] = {
+    "PYG": Decimal(50000000),
+    "USD": Decimal(10000),
+}
 
-@dataclass
+
+@dataclass(frozen=True)
 class Transferencia:
     origen: str
     destino: str
     monto: Decimal
     moneda: str = "PYG"
 
-    def es_alto_valor(self, umbral: Decimal = Decimal(50000000)) -> bool:
-        return self.monto >= umbral
+    def es_alto_valor(self) -> bool:
+        return self.monto >= UMBRALES_ALTO_VALOR[self.moneda]
 
     def __post_init__(self) -> None:
         if self.monto <= 0:
             raise ValueError("El monto debe ser mayor a cero.")
         if self.origen == self.destino:
             raise ValueError("No se puede transferir al mismo destino.")
+        if self.moneda not in UMBRALES_ALTO_VALOR:
+            raise ValueError(f"Moneda no soportada: {self.moneda}")
 
 
 def total_por_moneda(lista: list[Transferencia]) -> dict[str, Decimal]:
@@ -30,7 +37,7 @@ def total_por_moneda(lista: list[Transferencia]) -> dict[str, Decimal]:
 
 
 def main() -> None:
-    t = Transferencia("001-123", "002-456", Decimal(1500000))
+    t = Transferencia("001-123", "002-456", Decimal(60000000))
     print(t)
     transferencias = [
         Transferencia("111", "222", Decimal(500000)),
@@ -43,13 +50,14 @@ def main() -> None:
     print("¿Alto valor?", t.es_alto_valor())
 
     datos_invalidos = [
-        ("123", "123", Decimal(100000)),
-        ("123", "321", Decimal(-1)),
+        ("123", "123", Decimal(100000), "PYG"),
+        ("123", "321", Decimal(-1), "PYG"),
+        ("999", "001", Decimal(100), "EUR"),
     ]
 
-    for origen, destino, monto in datos_invalidos:
+    for origen, destino, monto, moneda in datos_invalidos:
         try:
-            Transferencia(origen, destino, monto)
+            Transferencia(origen, destino, monto, moneda)
         except ValueError as error:
             print("Transferencia rechazada:", error)
 
