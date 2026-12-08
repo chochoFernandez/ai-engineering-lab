@@ -9,7 +9,7 @@ class Transferencia:
     monto: Decimal
     moneda: str = "PYG"
 
-    def es_alto_valor(self, umbral: Decimal = Decimal("50000000")) -> bool:
+    def es_alto_valor(self, umbral: Decimal = Decimal(50000000)) -> bool:
         return self.monto >= umbral
 
     def __post_init__(self) -> None:
@@ -30,13 +30,13 @@ def total_por_moneda(lista: list[Transferencia]) -> dict[str, Decimal]:
 
 
 def main() -> None:
-    t = Transferencia("001-123", "002-456", Decimal("1500000"))
+    t = Transferencia("001-123", "002-456", Decimal(1500000))
     print(t)
     transferencias = [
-        Transferencia("111","222",Decimal(500000)),
-        Transferencia("333","444",Decimal(500),"USD"),
-        Transferencia("555","666",Decimal(300000)),
-        Transferencia("777","888",Decimal(200),"USD"),
+        Transferencia("111", "222", Decimal(500000)),
+        Transferencia("333", "444", Decimal(500), "USD"),
+        Transferencia("555", "666", Decimal(300000)),
+        Transferencia("777", "888", Decimal(200), "USD"),
     ]
     totales = total_por_moneda(transferencias)
     print(totales)
