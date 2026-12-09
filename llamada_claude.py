@@ -76,7 +76,6 @@ if __name__ == "__main__":
         motivo = motivos.get(codigo, "Error al llamar a API, verifique")
         print(f"Error {codigo}: {motivo}")
         print(f"Detalle: {error.response.text}")
-        # ("Error al llamar a API, verificar: ", error)
     except httpx.TimeoutException as error:
         print("Reintentar en unos minutos: ", error)
     except httpx.RequestError as error:
