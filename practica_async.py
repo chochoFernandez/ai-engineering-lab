@@ -28,6 +28,8 @@ async def preguntar(
     )
     respuesta.raise_for_status()
     datos = respuesta.json()
+    if datos["stop_reason"] == "max_tokens":
+        print(f"Se cortó por límite de tokens: {pregunta}")
     for bloque in datos["content"]:
         if bloque["type"] == "text":
             return bloque["text"]
@@ -48,11 +50,16 @@ async def main() -> None:
             return_exceptions=True,
         )
         for resultado in resultados:
-            if isinstance(resultado, Exception):
-                print(f"Falló: {resultado}")
+            if isinstance(resultado, httpx.HTTPStatusError):
+                print(
+                    f"Falló: {resultado.response.status_code}: {resultado.response.text}"
+                )
+            elif isinstance(resultado, Exception):
+                print(f"Falló {resultado}")
             else:
                 print(resultado)
         print(f"1. Tardó {time.perf_counter() - inicio:.1f} s")
 
 
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())
