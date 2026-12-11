@@ -1,0 +1,58 @@
+import asyncio
+import os
+import time
+
+import httpx
+from dotenv import load_dotenv
+
+load_dotenv()
+
+API_URL = "https://api.anthropic.com/v1/messages"
+
+
+async def preguntar(
+    cliente: httpx.AsyncClient, pregunta: str, modelo: str = "claude-haiku-5-5"
+) -> str:
+    respuesta = await cliente.post(
+        API_URL,
+        headers={
+            "x-api-key": os.environ["ANTHROPIC_API_KEY"],
+            "anthropic-version": "2023-06-01",
+            "content-type": "application/json",
+        },
+        json={
+            "model": modelo,
+            "max_tokens": 300,
+            "messages": [{"role": "user", "content": pregunta}],
+        },
+    )
+    respuesta.raise_for_status()
+    datos = respuesta.json()
+    for bloque in datos["content"]:
+        if bloque["type"] == "text":
+            return bloque["text"]
+
+    raise ValueError("No se tuvo respuesta")
+
+
+async def main() -> None:
+    async with httpx.AsyncClient(timeout=30) as cliente:
+        inicio = time.perf_counter()
+        resultados = await asyncio.gather(
+            preguntar(cliente, "Qué es KYC? En una oración."),
+            preguntar(
+                cliente,
+                "Qué es el fraccionamiento, en prevención de lavado de dinero? En una oración.",
+            ),
+            preguntar(cliente, "Qué es el lavado de dinero? En una oración."),
+            return_exceptions=True,
+        )
+        for resultado in resultados:
+            if isinstance(resultado, Exception):
+                print(f"Falló: {resultado}")
+            else:
+                print(resultado)
+        print(f"1. Tardó {time.perf_counter() - inicio:.1f} s")
+
+
+asyncio.run(main())
