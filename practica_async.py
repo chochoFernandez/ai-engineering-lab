@@ -1,11 +1,13 @@
 import asyncio
 import os
+import sys
 import time
 
 import httpx
 from dotenv import load_dotenv
 
 load_dotenv()
+
 
 API_URL = "https://api.anthropic.com/v1/messages"
 
@@ -15,11 +17,6 @@ async def preguntar(
 ) -> str:
     respuesta = await cliente.post(
         API_URL,
-        headers={
-            "x-api-key": os.environ["ANTHROPIC_API_KEY"],
-            "anthropic-version": "2023-06-01",
-            "content-type": "application/json",
-        },
         json={
             "model": modelo,
             "max_tokens": 300,
@@ -38,7 +35,17 @@ async def preguntar(
 
 
 async def main() -> None:
-    async with httpx.AsyncClient(timeout=30) as cliente:
+    api_key = os.getenv("ANTHROPIC_API_KEY")
+    if not api_key:
+        sys.exit("Falta ANTHROPIC_API_KEY en el .env")
+    async with httpx.AsyncClient(
+        timeout=30,
+        headers={
+            "x-api-key": api_key,
+            "anthropic-version": "2023-06-01",
+            "content-type": "application/json",
+        },
+    ) as cliente:
         inicio = time.perf_counter()
         preguntas = [
             "Qué es KYC? En una oración.",
