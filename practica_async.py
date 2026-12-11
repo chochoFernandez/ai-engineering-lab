@@ -40,16 +40,18 @@ async def preguntar(
 async def main() -> None:
     async with httpx.AsyncClient(timeout=30) as cliente:
         inicio = time.perf_counter()
+        preguntas = [
+            "Qué es KYC? En una oración.",
+            "Qué es el fraccionamiento, en prevención de lavado de dinero? En una oración.",
+            "Qué es el lavado de dinero? En una oración.",
+        ]
+
         resultados = await asyncio.gather(
-            preguntar(cliente, "Qué es KYC? En una oración."),
-            preguntar(
-                cliente,
-                "Qué es el fraccionamiento, en prevención de lavado de dinero? En una oración.",
-            ),
-            preguntar(cliente, "Qué es el lavado de dinero? En una oración."),
+            *[preguntar(cliente, pregunta) for pregunta in preguntas],
             return_exceptions=True,
         )
-        for resultado in resultados:
+        for pregunta, resultado in zip(preguntas, resultados):
+            print(f"Pregunta: {pregunta}")
             if isinstance(resultado, httpx.HTTPStatusError):
                 print(
                     f"Falló: {resultado.response.status_code}: {resultado.response.text}"
